@@ -1,0 +1,18 @@
+# Algoritmo de Fibbonacci
+# ============================================
+start:
+    addi x10, x0, 0       # a0 = 0 (F(0) = 0)
+    addi x11, x0, 1       # a1 = 1 (F(1) = 1)
+    addi x5, x0, 500      # t0 = 500 (umbral)
+    addi x6, x0, 1        # t1 = 1 (constante)
+
+loop:
+    add x12, x10, x11     # a2 = a0 + a1
+    bge x12, x5, exit     # Si a2 >= 500, salta a exit
+    add x10, x0, x11      # a0 = a1
+    add x11, x0, x12      # a1 = a2
+    beq x0, x0, loop      # Salto a loop
+
+exit:
+    beq x0, x0, exit      # Bucle infinito final
+# ============================================

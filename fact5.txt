@@ -1,0 +1,15 @@
+# --- TEST 1: Factorial de 5 ---
+# Objetivo: Calcular 5 * 4 * 3 * 2 * 1 = 120
+# Resultado esperado: Registro x10 = 120 (0x78)
+
+addi x1, zero, 5      # x1 = 5 (Contador)
+addi x10, zero, 1     # x10 = 1 (Acumulador resultado)
+
+loop:
+beq  x1, zero, fin    # Si x1 == 0, ir a fin
+mul  x10, x10, x1     # x10 = x10 * x1
+addi x1, x1, -1       # Decrementar x1
+beq  zero, zero, loop # Salto incondicional al inicio (pseudo J)
+
+fin:
+addi x0, x0, 0        # NOP (Fin del programa)

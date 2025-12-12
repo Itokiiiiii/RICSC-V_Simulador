@@ -1,0 +1,38 @@
+#Algoritmo de Collatz
+# ============================================
+# Si n es par: n = n / 2
+# Si n es impar: n = 3 * n + 1
+# Repetir hasta que n = 1
+# ============================================
+    addi t0, x0, 1000       # t0 = n = 1000
+    addi t2, x0, 0          # t2 = contador
+
+loop:
+    # Guardar n en memoria
+    sw   t0, 0(t1)
+    addi t1, t1, 4          # avanzar puntero
+    addi t2, t2, 1          # incrementar contador
+
+    # Verificar si n == 1
+    addi t3, x0, 1
+    beq  t0, t3, fin
+
+    # Verificar si n es par (n & 1)
+    addi t4, x0, 1
+    and  t5, t0, t4
+    beq  t5, x0, es_par     # si (n & 1)==0 → par
+
+# ---- Caso impar: n = 3n + 1 ----
+    slli t6, t0, 1          # t6 = n * 2
+    add  t6, t6, t0         # t6 = 3n
+    addi t0, t6, 1          # t0 = 3n + 1
+    beq  x0, x0, loop       # salto incondicional
+
+# ---- Caso par: n = n / 2 ----
+es_par:
+    srli t0, t0, 1          # n = n / 2
+    beq  x0, x0, loop       # salto incondicional
+
+# ---- Fin ----
+fin:
+    nop                     # fin del programa

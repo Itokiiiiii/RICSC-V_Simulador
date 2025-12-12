@@ -1,0 +1,279 @@
+:root {
+    --bg-dark: #121212;
+    --panel-bg: #1e1e1e;
+    --border-color: #333;
+    --accent-primary: #007acc;
+    --accent-hover: #005f9e;
+    --accent-success: #28a745;
+    --accent-danger: #dc3545;
+    --accent-active: #ffb74d; /* Naranja para cables activos */
+    --text-main: #e0e0e0;
+    --text-muted: #858585;
+    --code-font: 'JetBrains Mono', monospace;
+    --ui-font: 'Inter', sans-serif;
+    
+    /* Colores componentes */
+    --c-alu: #d19a66;
+    --c-mem: #569cd6;
+    --c-reg: #4ec9b0;
+    --c-ctrl: #c586c0;
+    --c-mux: #808080;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-main);
+    font-family: var(--ui-font);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- HEADER --- */
+header {
+    height: 50px;
+    background: #252526;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 15px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    z-index: 10;
+}
+
+.brand { font-size: 1.1rem; font-weight: 600; color: #fff; display: flex; gap: 10px; align-items: center; }
+.highlight { color: var(--accent-primary); }
+
+.toolbar { display: flex; gap: 10px; align-items: center; }
+.divider { width: 1px; height: 24px; background: #444; margin: 0 5px; }
+
+/* --- CORRECCIÓN APLICADA AQUÍ --- */
+/* Esto asegura que los grupos de botones se alineen horizontalmente */
+.playback-controls,
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px; /* Espacio pequeño entre los botones del mismo grupo */
+}
+
+/* Botones */
+button {
+    background: #3c3c3c;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: var(--ui-font);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+button:hover { background: #505050; transform: translateY(-1px); }
+button:active { transform: translateY(0); }
+
+.btn-action.primary { background: var(--accent-primary); font-weight: 600; }
+.btn-action.primary:hover { background: var(--accent-hover); box-shadow: 0 0 8px rgba(0,122,204,0.4); }
+
+.btn-icon { padding: 6px 10px; font-size: 14px; }
+.btn-run:hover { color: var(--accent-success); }
+.btn-pause:hover { color: var(--accent-active); }
+.btn-danger:hover { color: var(--accent-danger); }
+.btn-small { padding: 4px 8px; font-size: 11px; }
+.btn-xs { padding: 2px 8px; font-size: 10px; }
+
+/* --- LAYOUT --- */
+.main-container {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+}
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    border-right: 1px solid var(--border-color);
+    min-height: 0;
+}
+
+#editor-wrapper { width: 350px; flex-shrink: 0; }
+#state-container { width: 280px; flex-shrink: 0; border-left: 1px solid var(--border-color); border-right: none; }
+.center-panel { flex: 1; min-width: 400px; }
+
+.panel-header {
+    background: #2d2d2d;
+    padding: 8px 12px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    border-bottom: 1px solid var(--border-color);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.secondary-header { border-top: 1px solid var(--border-color); margin-top: auto; }
+
+/* --- EDITOR --- */
+.editor-container { position: relative; flex: 2; background: #1e1e1e; overflow: hidden; min-height: 0; }
+#code-editor, #highlighting {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    margin: 0; padding: 10px 10px 10px 45px; /* Padding left para números */
+    border: none;
+    font-family: var(--code-font);
+    font-size: 13px; line-height: 1.5;
+    white-space: pre;
+    overflow: auto;
+}
+#highlighting { z-index: 1; pointer-events: none; color: var(--text-main); }
+#code-editor { z-index: 2; color: transparent; background: transparent; caret-color: white; outline: none; resize: none; }
+
+.line-numbers {
+    position: absolute; top: 0; left: 0; width: 35px; height: 100%;
+    background: #252526; color: #666;
+    text-align: right; padding: 10px 5px;
+    font-family: var(--code-font); font-size: 13px; line-height: 1.5;
+    border-right: 1px solid #333; z-index: 3;
+    pointer-events: none;
+}
+
+/* Syntax Highlighting Colors */
+.c-com { color: #6a9955; font-style: italic; } 
+.c-op.r { color: #569cd6; font-weight: bold; } 
+.c-op.i { color: #c586c0; } 
+.c-op.s { color: #ce9178; } 
+.c-op.b { color: #dcdcaa; } 
+.c-reg { color: #9cdcfe; } 
+.c-imm { color: #b5cea8; }
+
+.assembly-output {
+    flex: 1; min-height: 150px; max-height: 300px;
+    overflow-y: auto; background: #181818;
+    font-family: var(--code-font); font-size: 11px; padding: 0;
+}
+.asm-line { border-bottom: 1px solid #2a2a2a; padding: 4px 10px; display: flex; justify-content: space-between; }
+.asm-line:nth-child(even) { background: #1f1f1f; }
+.asm-addr { color: #569cd6; opacity: 0.7; }
+
+/* --- PIPELINE & DIAGRAM --- */
+.status-bar {
+    background: #007acc; color: white;
+    padding: 5px 15px;
+    font-family: var(--code-font); font-size: 11px;
+    display: flex; gap: 20px; flex-shrink: 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.stat-item { display: flex; align-items: center; gap: 5px; }
+.stat-item.msg { margin-left: auto; font-style: italic; opacity: 0.9; }
+
+.pipeline-stages {
+    display: flex; justify-content: center; gap: 10px; padding: 10px;
+    background: #181818; border-bottom: 1px solid var(--border-color); flex-shrink: 0;
+}
+.stage-box {
+    width: 60px; height: 35px;
+    background: #252526; border: 1px solid #444;
+    border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 10px; color: #777;
+    transition: all 0.3s;
+}
+.stage-box .lbl { font-weight: bold; }
+.stage-box .val { font-size: 9px; opacity: 0.8; }
+
+.processor-wrapper {
+    flex: 1; overflow: hidden; background: #121212;
+    position: relative; display: flex; align-items: center; justify-content: center;
+    /* Patrón de fondo tipo grid */
+    background-image: radial-gradient(#222 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* --- SVG COMPONENTS --- */
+#cpu-svg { width: 100%; height: 100%; cursor: grab; }
+#cpu-svg:active { cursor: grabbing; }
+
+.comp { stroke: #555; stroke-width: 2px; transition: all 0.3s; filter: drop-shadow(0 0 2px rgba(0,0,0,0.5)); }
+.comp-label { fill: #fff !important; font-weight: 600; font-size: 14px; text-anchor: middle; pointer-events: none; font-family: var(--ui-font); text-shadow: 0 1px 2px black; }
+.port-label { fill: #aaa !important; font-size: 10px; font-weight: bold; text-anchor: end; font-family: var(--code-font); pointer-events: none; }
+
+/* Estilos específicos de componentes */
+.comp-mem { fill: #1e3a5f; stroke: var(--c-mem); }
+.comp-reg { fill: #1e4e45; stroke: var(--c-reg); }
+.comp-alu, .comp-alu-small { fill: #5c3b1e; stroke: var(--c-alu); }
+.comp-ctrl { fill: #4a2c4a; stroke: var(--c-ctrl); }
+.comp-mux { fill: #333; stroke: var(--c-mux); }
+.comp-pc { fill: #333; stroke: #fff; }
+.comp-imm { fill: #333; stroke: #888; stroke-dasharray: 3,2; }
+
+/* Cables Activos */
+.wires-active path { stroke-linecap: round; transition: stroke 0.1s, filter 0.1s; }
+
+/* --- SIDEBAR DERECHA --- */
+/* --- SIDEBAR DERECHA --- */
+.manual-input-group {
+    display: flex; 
+    gap: 5px; 
+    padding: 8px;
+    background: #252526; 
+    border-bottom: 1px solid var(--border-color); 
+    flex-shrink: 0;
+    align-items: center; /* Asegura que estén centrados verticalmente */
+}
+
+.input-sm {
+    background: #181818; 
+    border: 1px solid #444; 
+    color: white;
+    padding: 4px; 
+    font-size: 11px; 
+    border-radius: 3px; 
+    font-family: var(--code-font);
+}
+
+/* El input del ID (ej: x1) será más pequeño */
+#manual-reg-id, #manual-mem-addr {
+    width: 40px;      /* Ancho fijo pequeño */
+    flex-shrink: 0;   /* No permitir que se encoja */
+    text-align: center;
+}
+
+/* El input del Valor ocupará el resto del espacio */
+#manual-reg-val, #manual-mem-val {
+    flex: 1;          /* Ocupa el espacio sobrante */
+    min-width: 0;     /* Evita desbordamiento en flexbox */
+}
+
+/* El botón 'Set' no debe encogerse nunca */
+.manual-input-group button {
+    flex-shrink: 0;
+    background: var(--accent-primary); /* Color azul para que resalte */
+    border: 1px solid var(--accent-hover);
+}
+.manual-input-group button:hover {
+    background: var(--accent-hover);
+}
+
+/* Tabla de datos */
+.data-table { width: 100%; border-collapse: collapse; font-family: var(--code-font); font-size: 11px; }
+.data-table td { border-bottom: 1px solid #2a2a2a; padding: 4px 8px; color: #ccc; }
+.data-table tr td:first-child { color: var(--accent-primary); width: 40px; border-right: 1px solid #2a2a2a; }
+.data-table tr:hover { background: #2a2a2a; }
+
+/* Scrollbars bonitos */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #1e1e1e; }
+::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }

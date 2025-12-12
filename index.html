@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RISC-V</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <i class="fas fa-microchip"></i>
+            <h1>RISC-V <span class="highlight">Simulador</span></h1>
+        </div>
+        
+        <div class="toolbar">
+            <button class="btn-action primary" onclick="app.assemble()">
+                <i class="fas fa-hammer"></i> Ensamblar
+            </button>
+            <div class="divider"></div>
+            
+            <div class="playback-controls">
+                <button class="btn-icon" onclick="app.step()" title="Paso a paso">
+                    <i class="fas fa-step-forward"></i>
+                </button>
+                <button class="btn-icon btn-run" onclick="app.run()" id="btn-run" title="Ejecutar continuo">
+                    <i class="fas fa-play"></i>
+                </button>
+                <button class="btn-icon btn-pause" onclick="app.pause()" id="btn-pause" style="display:none;" title="Pausar">
+                    <i class="fas fa-pause"></i>
+                </button>
+                <button class="btn-icon btn-danger" onclick="app.reset()" title="Reiniciar CPU">
+                    <i class="fas fa-rotate-left"></i>
+                </button>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div class="zoom-controls">
+                <button class="btn-small" onclick="diag.zoomOut()"><i class="fas fa-minus"></i></button>
+                <button class="btn-small" onclick="diag.resetZoom()">1:1</button>
+                <button class="btn-small" onclick="diag.zoomIn()"><i class="fas fa-plus"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <div id="editor-wrapper" class="panel">
+            <div class="panel-header">
+                <span><i class="fas fa-code"></i> Código Ensamblador</span>
+            </div>
+            <div class="editor-container">
+                <div class="line-numbers" id="line-numbers">1</div>
+                <div class="code-layer">
+                    <pre id="highlighting" aria-hidden="true"><code class="language-asm" id="highlighting-content"></code></pre>
+                    <textarea id="code-editor" spellcheck="false" placeholder="..."></textarea>
+                </div>
+            </div>
+            <div class="panel-header secondary-header">
+                <span><i class="fas fa-binary"></i> Código Máquina</span>
+            </div>
+            <div id="assembly-view" class="assembly-output"></div>
+        </div>
+
+        <div id="pipeline-container" class="panel center-panel">
+            <div class="status-bar">
+                <div class="stat-item"><i class="fas fa-clock"></i> <span id="cycle-count">Ciclos: 0</span></div>
+                <div class="stat-item"><i class="fas fa-map-marker-alt"></i> <span id="pc-display">PC: 0x0000</span></div>
+                <div class="stat-item msg"><span id="status-msg">Sistema Listo</span></div>
+            </div>
+
+            <div class="pipeline-stages">
+                <div class="stage-box" id="view-if"><span class="lbl">IF</span><span class="val">-</span></div>
+                <div class="stage-box" id="view-id"><span class="lbl">ID</span><span class="val">-</span></div>
+                <div class="stage-box" id="view-ex"><span class="lbl">EX</span><span class="val">-</span></div>
+                <div class="stage-box" id="view-mem"><span class="lbl">MEM</span><span class="val">-</span></div>
+                <div class="stage-box" id="view-wb"><span class="lbl">WB</span><span class="val">-</span></div>
+            </div>
+
+            <div class="processor-wrapper">
+                <svg id="cpu-svg" viewBox="0 0 1100 650" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="2" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                        <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" fill="#666">
+                            <path d="M0,0 L6,3 L0,6 L0,0" />
+                        </marker>
+                        <marker id="arrow-active" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" fill="#00e5ff">
+                            <path d="M0,0 L6,3 L0,6 L0,0" />
+                        </marker>
+                    </defs>
+                    <g id="diagram-content">
+                        <g class="wires-base" fill="none" stroke="#333" stroke-width="3">
+                            <path d="M80 300 L120 300" marker-end="url(#arrow)" /> <path d="M160 300 L200 300" marker-end="url(#arrow)" /> <path d="M180 300 L180 150 L220 150" /> <path d="M260 150 L280 150 L280 100 L950 100 L950 240" /> <path d="M280 300 L320 300" /> <path d="M320 200 L320 550" stroke-width="4" stroke="#222" /> <path d="M320 380 L380 380" /> <path d="M320 420 L380 420" /> <path d="M320 200 L480 200" /> <path d="M320 550 L480 550" /> <path d="M480 380 L560 380" marker-end="url(#arrow)" /> <path d="M480 420 L520 420 L520 460 L580 460" /> <path d="M540 200 L600 200 L600 280 L620 280" /> <path d="M580 460 L620 460 L620 320 L640 320" /> <path d="M600 280 L620 280 L620 300 L640 300" /> <path d="M660 310 L700 310" marker-end="url(#arrow)" /> <path d="M780 310 L840 310" marker-end="url(#arrow)" /> <path d="M580 460 L580 500 L800 500 L800 400 L840 400" /> <path d="M920 310 L960 310 L960 340 L980 340" /> 
+                            <path d="M820 310 L820 260 L960 260 L960 320 L980 320" />
+                            <path d="M1020 330 L1050 330 L1050 600 L300 600 L300 440 L380 440" marker-end="url(#arrow)" />
+                        </g>
+
+                        <g class="wires-active" fill="none" stroke-width="4">
+                            <path id="w-pc-out" d="M160 300 L200 300" />
+                            <path id="w-pc-adder" d="M180 300 L180 150 L220 150" />
+                            <path id="w-instr-bus" d="M320 200 L320 550" />
+                            <path id="w-rs1" d="M320 380 L380 380" /> <path id="w-rs2" d="M320 420 L380 420" />
+                            <path id="w-imm-in" d="M320 200 L480 200" /> <path id="w-ctrl-in" d="M320 550 L480 550" />
+                            <path id="w-reg1" d="M480 380 L560 380" />
+                            <path id="w-reg2" d="M480 420 L520 420 L520 460 L580 460" />
+                            <path id="w-imm-out" d="M540 200 L600 200 L600 280 L620 280" />
+                            <path id="w-mux-reg" d="M620 460 L620 320 L640 320" /> 
+                            <path id="w-mux-imm" d="M600 280 L620 280 L620 300 L640 300" />
+                            <path id="w-alu-in" d="M660 310 L700 310" />
+                            <path id="w-alu-res" d="M780 310 L840 310" />
+                            <path id="w-store-data" d="M580 460 L580 500 L800 500 L800 400 L840 400" />
+                            <path id="w-mem-read" d="M920 310 L960 310 L960 340 L980 340" />
+                            <path id="w-wb-bypass" d="M820 310 L820 260 L960 260 L960 320 L980 320" />
+                            <path id="w-wb-final" d="M1020 330 L1050 330 L1050 600 L300 600 L300 440 L380 440" />
+                        </g>
+
+                        <g class="components">
+                            <rect x="120" y="270" width="40" height="60" rx="4" class="comp comp-pc" /> <text x="140" y="305" class="comp-label">PC</text>
+                            <path d="M220 130 L220 170 L260 150 Z" class="comp comp-alu-small" /> <text x="235" y="155" style="font-size:14px; fill:#fff;">+</text>
+                            <rect x="200" y="260" width="80" height="80" rx="4" class="comp comp-mem" /> <text x="240" y="295" class="comp-label">Instr<tspan x="240" dy="15">Mem</tspan></text>
+                            <rect x="380" y="340" width="100" height="130" rx="6" class="comp comp-reg" /> <text x="430" y="405" class="comp-label">Regs</text>
+                            <text x="390" y="385" class="port-label">rs1</text> <text x="390" y="425" class="port-label">rs2</text>
+                            <ellipse cx="510" cy="200" rx="30" ry="20" class="comp comp-imm" /> <text x="510" y="205" class="comp-label" style="font-size:11px">Imm</text>
+                            <rect x="480" y="530" width="80" height="40" rx="5" class="comp comp-ctrl" /> <text x="520" y="555" class="comp-label">Ctrl</text>
+                            <path d="M640 290 L660 300 L660 330 L640 340 Z" class="comp comp-mux" />
+                            <path d="M700 270 L780 290 L780 330 L700 350 L700 320 L710 310 L700 300 Z" class="comp comp-alu" /> <text x="735" y="315" class="comp-label">ALU</text>
+                            <rect x="840" y="280" width="80" height="130" rx="4" class="comp comp-mem" /> <text x="880" y="340" class="comp-label">Data<tspan x="880" dy="15">Mem</tspan></text>
+                            <path d="M980 310 L1020 320 L1020 350 L980 360 Z" class="comp comp-mux" />
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+
+        <div id="state-container" class="panel">
+            <div class="panel-header">
+                <span><i class="fas fa-memory"></i> Registros</span>
+            </div>
+            <div class="manual-input-group">
+                <input id="manual-reg-id" placeholder="x1" class="input-sm">
+                <input id="manual-reg-val" placeholder="Valor" class="input-sm">
+                <button onclick="app.manualWriteReg()" class="btn-xs">Set</button>
+            </div>
+            <div class="scroll-area custom-scroll">
+                <table class="data-table" id="registers-table"><tbody></tbody></table>
+            </div>
+            
+            <div class="panel-header secondary-header">
+                <span><i class="fas fa-database"></i> Memoria</span>
+            </div>
+            <div class="manual-input-group">
+                <input id="manual-mem-addr" placeholder="0x0" class="input-sm">
+                <input id="manual-mem-val" placeholder="Valor" class="input-sm">
+                <button onclick="app.manualWriteMem()" class="btn-xs">Set</button>
+            </div>
+            <div class="scroll-area custom-scroll">
+                <table class="data-table" id="memory-table"><tbody></tbody></table>
+            </div>
+        </div>
+    </div>
+    <script src="logica.js"></script>
+</body>
+</html>
